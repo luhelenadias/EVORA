@@ -1,0 +1,74 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "administradores_dominio_unifesp",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "verificar_dominio": {
+          "switch": [
+            {
+              "when": "${ ((.trigger.data.email // \"\") | endswith(\"@unifesp.br\")) or ((.trigger.data.email // \"\") | endswith(\".unifesp.br\")) }",
+              "then": "liberar_admin",
+              "x-base44": {
+                "title": "E-mail @unifesp.br"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "liberar_entrada"
+            }
+          ]
+        }
+      },
+      {
+        "liberar_admin": {
+          "call": "calculate_field",
+          "with": {
+            "field": "response",
+            "value": {
+              "allow": true,
+              "app_user_fields": {
+                "role": "admin"
+              }
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Entrar como administrador",
+            "description": "E-mail institucional da Unifesp"
+          }
+        }
+      },
+      {
+        "liberar_entrada": {
+          "call": "calculate_field",
+          "with": {
+            "field": "response",
+            "value": {
+              "allow": true
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Entrar com o perfil padrao",
+            "description": "Qualquer outro e-mail"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": "${ true }",
+    "config": {
+      "trigger_type": "hook",
+      "events": [],
+      "hook_type": "auth_before_admission"
+    }
+  },
+  "description": "Concede o perfil de administrador a quem entrar no app com um e-mail do dominio institucional unifesp.br. Os demais e-mails entram com o perfil padrao.",
+  "name": "Administradores do dominio Unifesp"
+}
